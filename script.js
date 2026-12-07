@@ -2062,7 +2062,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   }
   rcvScrim.addEventListener('click', rcvClose);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rcvClose(); });
-  $('pCta').addEventListener('click', rcvOpen);
+  $('pCta').addEventListener('click', function () { toast('준비중이에요'); }); /* recovery popup (rcvOpen) is parked until the feature is ready */
 
   applyPreset('metaball', true);
   refreshDate(false); UI.seedPrev = UI.seed;
