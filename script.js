@@ -407,7 +407,11 @@ function buildDropGeos(){
     let mr=0,mg=0,mb=0; for(let v=0;v<nv;v++){ mr+=col[v*3]; mg+=col[v*3+1]; mb+=col[v*3+2]; }
     return { pos, nor, col, idx, maxR: Math.max(...L[0]), mid:[mr/nv,mg/nv,mb/nv] };
   });
-  DGEO=mk(256,60); DGEO.lo=mk(64,16); DGEO.mid=mk(128,32);
+  /* the three detail levels are built the first time they are needed (the big one costs the most) */
+  const TIER={hi:[256,60],mid:[128,32],lo:[64,16]}, built={};
+  const tier=n=>built[n]||(built[n]=mk(TIER[n][0],TIER[n][1]));
+  DGEO=[]; for(let i=0;i<SVGS.length;i++) Object.defineProperty(DGEO,i,{get:()=>tier('hi')[i]});
+  Object.defineProperty(DGEO,'lo',{get:()=>tier('lo')}); Object.defineProperty(DGEO,'mid',{get:()=>tier('mid')}); DGEO.tier=tier;
   return DGEO;
 }
 const DROP_VS = `
@@ -466,12 +470,11 @@ function makeDropGL(canvas){
   if(!gl) return null;
   let prog; try{ prog=compileProgram(gl,DROP_VS,DROP_FS); }catch(e){ console.error(e); return null; }
   gl.useProgram(prog);
-  const geosAll=[buildDropGeos(),buildDropGeos().lo,buildDropGeos().mid];
-  const bufsAll=geosAll.map(geos=>geos.map(g=>{
+  const tierBufs={};
+  const getBufs=name=>tierBufs[name]||(tierBufs[name]=buildDropGeos().tier(name).map(g=>{
     const mk=(data,target)=>{ const b=gl.createBuffer(); gl.bindBuffer(target,b); gl.bufferData(target,data,gl.STATIC_DRAW); return b; };
     return { pos:mk(g.pos,gl.ARRAY_BUFFER), nor:mk(g.nor,gl.ARRAY_BUFFER), col:mk(g.col,gl.ARRAY_BUFFER), idx:mk(g.idx,gl.ELEMENT_ARRAY_BUFFER), n:g.idx.length, mid:g.mid };
   }));
-  const bufs=bufsAll[0], bufsLo=bufsAll[1], bufsMid=bufsAll[2];
   const A={ pos:gl.getAttribLocation(prog,'aPos'), nor:gl.getAttribLocation(prog,'aNor'), col:gl.getAttribLocation(prog,'aCol') };
   const L={}; ['uRes','uC','uS','uR','uTime','uSeed','uHit','uHitT','uAmp','uSoft','uBg','uRefr','uTint','uBack','uGloss','uFade','uSSS','uPastel','uContrast','uShade','uMid'].forEach(n=>L[n]=gl.getUniformLocation(prog,n));
   const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -495,7 +498,7 @@ function makeDropGL(canvas){
     gl.uniform1f(L.uSSS,1.0); gl.uniform1f(L.uPastel,0.1); gl.uniform1f(L.uContrast,1.05); gl.uniform1f(L.uShade,0.35); gl.uniform1f(L.uTint,CARD.TINT); gl.uniform1f(L.uGloss,CARD.GLOSS); gl.uniform1f(L.uSoft,CARD.SQUISH); gl.uniform1f(L.uRefr,CARD.REFR);
     const list=parts.slice().sort((a,b)=>a.x-b.x);   // overlapping: the one further right sits on top
     for(const p of list){
-      const b=(p.lod===1||p.lod===true?bufsLo:p.lod===2?bufsMid:bufs)[p.k], f=('fx' in p)?p.fx:(fx&&fx[p.k]), pose=dropPose(p,t,view,f);
+      const b=getBufs(p.lod===1||p.lod===true?'lo':p.lod===2?'mid':'hi')[p.k], f=('fx' in p)?p.fx:(fx&&fx[p.k]), pose=dropPose(p,t,view,f);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.pos); gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.nor); gl.enableVertexAttribArray(A.nor); gl.vertexAttribPointer(A.nor,3,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.col); gl.enableVertexAttribArray(A.col); gl.vertexAttribPointer(A.col,3,gl.FLOAT,false,0,0);
@@ -527,7 +530,7 @@ function dropLocalHit(p,px,py,t,view,f){
   const m=rotMat(pose.rx,pose.ry); // column-major → R^T·v
   return [ m[0]*vx+m[1]*vy+m[2]*vz, m[3]*vx+m[4]*vy+m[5]*vz, m[6]*vx+m[7]*vy+m[8]*vz ];
 }
-function dropRadius(k){ return buildDropGeos()[k].maxR; }
+function dropRadius(k){ return buildDropGeos().tier('mid')[k].maxR; }
 function drawShapesFlat(ctx,parts){
   parts.forEach(p=>{ ctx.fillStyle=SH_COL[p.k]; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*0.85,0,TAU); ctx.fill(); });
 }
@@ -1623,7 +1626,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
 
   function resize() {
     cw = window.innerWidth; ch = window.innerHeight;
-    dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.7, dpr * qScale);
+    dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.85, dpr * qScale);
     cv.width = axisCv.width = $('cvDrop').width = $('cvSh').width = Math.round(cw * dpr); cv.height = axisCv.height = $('cvDrop').height = $('cvSh').height = Math.round(ch * dpr);
     sigR = ''; draw(); dirty = false;
   }
@@ -1635,9 +1638,9 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     if (gDrew && drew) { var iv = now - gPrev; if (iv < 300) { gAcc += iv; gN++; } }
     gPrev = now; gDrew = drew;
     if (gN >= 40) {
-      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 29; gAcc = 0; gN = 0;
+      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 38; gAcc = 0; gN = 0;
       if (avg > thr && now > gHold) {
-        if (qScale > 0.71) { qScale = Math.max(0.7, qScale * 0.86); gHold = now + 1500; resize(); }
+        if (qScale > 0.86) { qScale = Math.max(0.85, qScale * 0.93); gHold = now + 1500; resize(); }
         else if (theme === 'shape' && shInt < 60) { shInt = shInt < 40 ? 45 : 62; gHold = now + 1500; }
       }
     }
@@ -1645,7 +1648,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min((now - last) / 1000, 1 / 20); last = now;
-    if (pulseOn || $('detail').classList.contains('show')) { gDrew = false; return; }
+    if (thHide || pulseOn || $('detail').classList.contains('show')) { gDrew = false; return; }
     var moving = dt > 0 ? simulate(dt) : false, anim = false;
     if (stepFX(dt)) anim = true;
     if (theme === 'shape' && !reduced && now - lastShDraw > shInt) { anim = true; lastShDraw = now; }
@@ -1924,14 +1927,14 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   function pGov(ts) {
     if (location.search.indexOf('nogov') >= 0) return;
     var iv = ts - pLastTs; pLastTs = ts; if (iv > 0 && iv < 300) { pAcc += iv; pN++; }
-    if (pN >= 40) { var avg = pAcc / pN; pAcc = 0; pN = 0; if (avg > 29 && pQ > 0.71 && ts > pHold) { pQ = Math.max(0.7, pQ * 0.86); pHold = ts + 1500; } }
+    if (pN >= 40) { var avg = pAcc / pN; pAcc = 0; pN = 0; if (avg > 38 && pQ > 0.86 && ts > pHold) { pQ = Math.max(0.85, pQ * 0.93); pHold = ts + 1500; } }
   }
   function pulseGfx(ts) {
-    if (!pulseOn) return; pRaf = requestAnimationFrame(pulseGfx);
+    if (!pulseOn) return; pRaf = requestAnimationFrame(pulseGfx); if (thHide) return;
     var st = $('pStage'), cm = $('pMeta'), cd = $('pDrop'), csh = $('pShadow'), rr = st.getBoundingClientRect(); if (rr.width < 10) return;
     var shape = theme === 'shape', dt = Math.min(0.05, Math.max(0, (ts - pPrev) / 1000)); pPrev = ts;
     if (pSh === null) { pSh = csh.getContext('2d'); pMetaR = PE.makeMetaGL(cm) || false; pDropR = PE.makeDropGL(cd) || false; }
-    pGov(ts); var dpr2 = Math.max(0.7, Math.min(window.devicePixelRatio || 1, 2) * pQ), Wp = Math.round(rr.width * dpr2), Hp = Math.round(rr.height * dpr2);
+    pGov(ts); var dpr2 = Math.max(0.85, Math.min(window.devicePixelRatio || 1, 2) * pQ), Wp = Math.round(rr.width * dpr2), Hp = Math.round(rr.height * dpr2);
     if (cd.width !== Wp || cd.height !== Hp) { cd.width = cm.width = csh.width = Wp; cd.height = cm.height = csh.height = Hp; }
     cm.style.display = !shape && pMetaR ? 'block' : 'none'; cd.style.display = shape && pDropR ? 'block' : 'none';
     var t = (ts / 1000) % 600, k;
@@ -1949,16 +1952,8 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     }
   }
   /* ---------- Theme picker (Fluid = metaball, Glyph = shape) ---------- */
-  var thPending = 'metaball', glyphMade = false;
-  function makeGlyphPreview() {
-    if (glyphMade) return; glyphMade = true;
-    try {
-      var c = document.createElement('canvas'); c.width = 840; c.height = 290; var r = PE.makeDropGL(c); if (!r) return;
-      var sc = 128, dy = [10, -12, 8, -9, 12], parts = [0, 1, 2, 3, 4].map(function (k) { return { k: k, x: 420 + (k - 2) * 146, y: 145 + dy[k], r: sc, q: 0 }; });
-      r(parts, 3.2, { rx: -0.1, ry: 0.25 }, null);
-      $('glyphPv').src = c.toDataURL('image/png');
-    } catch (_) {}
-  }
+  var thPending = 'metaball';
+  var thHide = false, thHideT = 0;
   function paintThemes() {
     Array.prototype.forEach.call(document.querySelectorAll('.thcard'), function (b) {
       var id = b.getAttribute('data-th'), cur = id === theme, sel = id === thPending;
@@ -1966,8 +1961,8 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
       b.querySelector('.bd').innerHTML = sel ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3.2L13 5"/></svg>선택 중' : (cur ? '현재 테마' : '');
     });
   }
-  function openThemes() { clearSel(); thPending = null; makeGlyphPreview(); paintThemes(); var d = $('themeScr'); d.classList.add('show'); void d.offsetWidth; d.classList.add('in'); }
-  function closeThemes() { var d = $('themeScr'); d.classList.remove('in'); setTimeout(function () { d.classList.remove('show'); }, 250); }
+  function openThemes() { clearSel(); thPending = null; paintThemes(); var d = $('themeScr'); d.classList.add('show'); void d.offsetWidth; d.classList.add('in'); clearTimeout(thHideT); thHideT = setTimeout(function () { thHide = true; }, 320); }
+  function closeThemes() { var d = $('themeScr'); clearTimeout(thHideT); thHide = false; dirty = true; d.classList.remove('in'); setTimeout(function () { d.classList.remove('show'); }, 250); }
   Array.prototype.forEach.call(document.querySelectorAll('.thcard'), function (b) { b.addEventListener('click', function () { thPending = b.getAttribute('data-th'); paintThemes(); }); });
   $('thDone').addEventListener('click', function () { if (thPending && thPending !== theme) { setTheme(thPending); toast((thPending === 'shape' ? 'Shape' : 'Fluid') + ' 테마를 적용했어요'); } closeThemes(); });
   $('thGear').addEventListener('click', closeThemes);
