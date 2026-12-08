@@ -407,7 +407,7 @@ function buildDropGeos(){
     let mr=0,mg=0,mb=0; for(let v=0;v<nv;v++){ mr+=col[v*3]; mg+=col[v*3+1]; mb+=col[v*3+2]; }
     return { pos, nor, col, idx, maxR: Math.max(...L[0]), mid:[mr/nv,mg/nv,mb/nv] };
   });
-  DGEO=mk(256,60); DGEO.lo=mk(64,16);
+  DGEO=mk(256,60); DGEO.lo=mk(64,16); DGEO.mid=mk(128,32);
   return DGEO;
 }
 const DROP_VS = `
@@ -466,12 +466,12 @@ function makeDropGL(canvas){
   if(!gl) return null;
   let prog; try{ prog=compileProgram(gl,DROP_VS,DROP_FS); }catch(e){ console.error(e); return null; }
   gl.useProgram(prog);
-  const geosAll=[buildDropGeos(),buildDropGeos().lo];
+  const geosAll=[buildDropGeos(),buildDropGeos().lo,buildDropGeos().mid];
   const bufsAll=geosAll.map(geos=>geos.map(g=>{
     const mk=(data,target)=>{ const b=gl.createBuffer(); gl.bindBuffer(target,b); gl.bufferData(target,data,gl.STATIC_DRAW); return b; };
     return { pos:mk(g.pos,gl.ARRAY_BUFFER), nor:mk(g.nor,gl.ARRAY_BUFFER), col:mk(g.col,gl.ARRAY_BUFFER), idx:mk(g.idx,gl.ELEMENT_ARRAY_BUFFER), n:g.idx.length, mid:g.mid };
   }));
-  const bufs=bufsAll[0], bufsLo=bufsAll[1];
+  const bufs=bufsAll[0], bufsLo=bufsAll[1], bufsMid=bufsAll[2];
   const A={ pos:gl.getAttribLocation(prog,'aPos'), nor:gl.getAttribLocation(prog,'aNor'), col:gl.getAttribLocation(prog,'aCol') };
   const L={}; ['uRes','uC','uS','uR','uTime','uSeed','uHit','uHitT','uAmp','uSoft','uBg','uRefr','uTint','uBack','uGloss','uFade','uSSS','uPastel','uContrast','uShade','uMid'].forEach(n=>L[n]=gl.getUniformLocation(prog,n));
   const tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -495,7 +495,7 @@ function makeDropGL(canvas){
     gl.uniform1f(L.uSSS,1.0); gl.uniform1f(L.uPastel,0.1); gl.uniform1f(L.uContrast,1.05); gl.uniform1f(L.uShade,0.35); gl.uniform1f(L.uTint,CARD.TINT); gl.uniform1f(L.uGloss,CARD.GLOSS); gl.uniform1f(L.uSoft,CARD.SQUISH); gl.uniform1f(L.uRefr,CARD.REFR);
     const list=parts.slice().sort((a,b)=>a.x-b.x);   // overlapping: the one further right sits on top
     for(const p of list){
-      const b=(p.lod?bufsLo:bufs)[p.k], f=('fx' in p)?p.fx:(fx&&fx[p.k]), pose=dropPose(p,t,view,f);
+      const b=(p.lod===1||p.lod===true?bufsLo:p.lod===2?bufsMid:bufs)[p.k], f=('fx' in p)?p.fx:(fx&&fx[p.k]), pose=dropPose(p,t,view,f);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.pos); gl.enableVertexAttribArray(A.pos); gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.nor); gl.enableVertexAttribArray(A.nor); gl.vertexAttribPointer(A.nor,3,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.col); gl.enableVertexAttribArray(A.col); gl.vertexAttribPointer(A.col,3,gl.FLOAT,false,0,0);
@@ -1263,7 +1263,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
       for (var m2 = 0; m2 < its.length; m2++) {
         var it = its[m2];
         if (dropGL && it.r >= 3.5) { var key3 = it.k * 100000 + (it.j || 0);
-          parts3.push({ k: it.k, x: it.x * dpr, y: it.y * dpr, r: it.r * dpr / DR[it.k], q: 0, lod: it.r * dpr < 36, fx: shFX[key3] || null, key: key3, ph: (key3 * 0.37) % 6.283, dim: it.d }); continue; }
+          parts3.push({ k: it.k, x: it.x * dpr, y: it.y * dpr, r: it.r * dpr / DR[it.k], q: 0, lod: it.r * dpr < 36 ? 1 : (it.r * dpr < 140 ? 2 : 0), fx: shFX[key3] || null, key: key3, ph: (key3 * 0.37) % 6.283, dim: it.d }); continue; }
         var B2 = baseShape(TCOL.shape[it.k].sh), pts = new Array(B2.length);
         for (var q = 0; q < B2.length; q++) pts[q] = [it.x + B2[q][0] * it.r, it.y + B2[q][1] * it.r];
         actx.globalAlpha = it.d ? 0.28 : 1; paintShape(pts, it.k); actx.globalAlpha = 1;
@@ -1629,12 +1629,18 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   }
   var last = performance.now();
   /* Adaptive resolution: only on machines that cannot hold ~35fps. Normal machines never leave qScale = 1. */
-  var qScale = 1, gAcc = 0, gN = 0, gPrev = 0, gHold = 0, gDrew = false, GOV = location.search.indexOf('nogov') < 0;
+  var shInt = 33, qScale = 1, gAcc = 0, gN = 0, gPrev = 0, gHold = 0, gDrew = false, GOV = location.search.indexOf('nogov') < 0;
   function govern(now, drew) {
     if (!GOV) return;
     if (gDrew && drew) { var iv = now - gPrev; if (iv < 300) { gAcc += iv; gN++; } }
     gPrev = now; gDrew = drew;
-    if (gN >= 40) { var avg = gAcc / gN; gAcc = 0; gN = 0; if (avg > 29 && qScale > 0.71 && now > gHold) { qScale = Math.max(0.7, qScale * 0.86); gHold = now + 1500; resize(); } }
+    if (gN >= 40) {
+      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 29; gAcc = 0; gN = 0;
+      if (avg > thr && now > gHold) {
+        if (qScale > 0.71) { qScale = Math.max(0.7, qScale * 0.86); gHold = now + 1500; resize(); }
+        else if (theme === 'shape' && shInt < 60) { shInt = shInt < 40 ? 45 : 62; gHold = now + 1500; }
+      }
+    }
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -1642,7 +1648,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     if (pulseOn || $('detail').classList.contains('show')) { gDrew = false; return; }
     var moving = dt > 0 ? simulate(dt) : false, anim = false;
     if (stepFX(dt)) anim = true;
-    if (theme === 'shape' && !reduced && now - lastShDraw > 33) { anim = true; lastShDraw = now; }
+    if (theme === 'shape' && !reduced && now - lastShDraw > shInt) { anim = true; lastShDraw = now; }
     if (UI.mode === 'line') {
       if (!drag && !tdrag && !sdrag) {
         if (Math.abs(vT) > 0.02) { T0 += vT * dt; vT *= Math.pow(0.05, dt); anim = true; }
