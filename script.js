@@ -185,8 +185,7 @@ var MODEL = (function () {
     return { nc: nc, s0: s0, step: step, xs: xs, px: px, xAt: xAt, span: span };
   }
   return { MAXC: MAXC, value: value, build: build };
-})();
-;
+})();;
 /* eero-card.js (Feel your Time 그래픽) */
 /* eero-card.js — 키오스크(index.html)와 휴대폰 저장 페이지(card.html)가 함께 쓰는 카드 렌더러 */
 (function (G) {
@@ -767,8 +766,7 @@ function decode(hash){
 }
 
 G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particles, ownOf, makeMetaGL, makeDropGL, drawMetaFallback, drawDropShadows, dropLocalHit, dropRadius, drawShapesFlat, paintBG, drawLabels, fontsReady, renderCard, makeCardGif, encode, decode, headlineOf, splitPhrase, drawLogo };
-})(window);
-;
+})(window);;
 (function () {
   'use strict';
   var VARS = [
@@ -1624,11 +1622,13 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   $('thumb').addEventListener('pointerup', function () { tdrag = null; });
   $('thumb').addEventListener('pointercancel', function () { tdrag = null; });
 
-  function resize() {
+  function resize(noDraw) {
     cw = window.innerWidth; ch = window.innerHeight;
     dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.85, dpr * qScale);
     cv.width = axisCv.width = $('cvDrop').width = $('cvSh').width = Math.round(cw * dpr); cv.height = axisCv.height = $('cvDrop').height = $('cvSh').height = Math.round(ch * dpr);
-    sigR = ''; draw(); dirty = false;
+    sigR = '';
+    if (noDraw === true) return;
+    draw(); dirty = false;
   }
   var last = performance.now();
   /* Adaptive resolution: only on machines that cannot hold ~35fps. Normal machines never leave qScale = 1. */
@@ -1663,7 +1663,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     }
     if (moving || dirty || anim) { draw(); dirty = false; govern(now, true); } else govern(now, false);
   }
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', function () { resize($('detail').classList.contains('show')); });
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
   cv.addEventListener('webglcontextrestored', function () { if (initGL()) { dirty = true; } });
   /* ---------- Metaball blob renderer for the detail strip, layers and the Pulse graphic (CPU, small canvases) ---------- */
@@ -1710,26 +1710,27 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   var CARD_T = { cal: '캘린더', chat: '메시지·알림', slack: '업무 앱 확인', pin: '위치' };
   /* Re-run the real Timeline renderer off-screen: the strip (all variables) and one layer per variable come from the same drawing code, so they follow the chosen theme. */
   var snapHide = null;
-  function snapMany(a, hrs, list) {
-    var sv = { T0: T0, HOURS: HOURS, on: UI.on.slice(), sel: sel }, dc = $('cvDrop'), outs = [];
+  function snapMany(a, hrs, list, qs, band) {
+    var sv = { T0: T0, HOURS: HOURS, on: UI.on.slice(), sel: sel }, dc = $('cvDrop'), shc = $('cvSh'), outs = [];
     snapBusy = true; seenOK = false; sel = null;
-    cw = window.innerWidth; ch = Math.round(window.innerHeight * 0.45); dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
-    cv.width = axisCv.width = dc.width = $('cvSh').width = Math.round(cw * dpr); cv.height = axisCv.height = dc.height = $('cvSh').height = Math.round(ch * dpr);
+    cw = window.innerWidth; ch = Math.round(window.innerHeight * 0.45); dpr = Math.max(0.6, Math.max(1, Math.min(window.devicePixelRatio || 1, 2)) * (qs || 1));
+    var SW = Math.round(cw * dpr), SH = Math.round(ch * dpr);
+    if (cv.width !== SW || cv.height !== SH) { cv.width = axisCv.width = dc.width = shc.width = SW; cv.height = axisCv.height = dc.height = shc.height = SH; }
     HOURS = hrs; T0 = a; var savedMode = UI.mode; UI.mode = 'line';
+    var y0 = band ? Math.round(SH * band[0]) : 0, hh = band ? Math.round(SH * band[1]) : SH;
     list.forEach(function (only) {
       UI.on = sv.on.map(function (v, k) { return only === null ? (v && !(snapHide && snapHide[k]) ? v : 0) : (k === only ? 1 : 0); });
       dc.style.display = 'none'; sigR = ''; drawLine();
-      var o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; var c2 = o.getContext('2d');
-      if (theme === 'metaball') c2.drawImage(cv, 0, 0); else if (dc.style.display !== 'none') { c2.drawImage($('cvSh'), 0, 0); c2.drawImage(dc, 0, 0); }
-      c2.drawImage(axisCv, 0, 0); outs.push(o);
+      var o = document.createElement('canvas'); o.width = SW; o.height = hh; var c2 = o.getContext('2d');
+      if (theme === 'metaball') c2.drawImage(cv, 0, y0, SW, hh, 0, 0, SW, hh); else if (dc.style.display !== 'none') { c2.drawImage(shc, 0, y0, SW, hh, 0, 0, SW, hh); c2.drawImage(dc, 0, y0, SW, hh, 0, 0, SW, hh); }
+      c2.drawImage(axisCv, 0, y0, SW, hh, 0, 0, SW, hh); outs.push(o);
     });
     UI.on = sv.on; UI.mode = savedMode; T0 = sv.T0; HOURS = sv.HOURS; sel = sv.sel; snapBusy = false; seenOK = false;
-    resize();
     return outs;
   }
   var LV = { rx: 62, rz: -38 };
   function applyLV() { var st = $('dStack'); if (st) st.style.transform = 'rotateX(' + LV.rx + 'deg) rotateZ(' + LV.rz + 'deg)'; }
-  var dView = { tL: 0, HR: 9.39, outs: null };
+  var dView = { tL: 0, HR: 9.39, outs: [], gen: 0, sz: '' }, dQ = 1, dPT = 0, dStripT = 0, PL_BAND = [0.18, 0.535];
   /* unfold: planes start stacked flat on top of each other, then tilt and spread into layers */
   var unfT = 0;
   function planeZ(idx, open) { return 'translateZ(calc(' + (open ? (2 - idx) * 14 : 0) + ' * var(--u)))'; }
@@ -1743,52 +1744,86 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     }); });
     unfT = setTimeout(function () { lay.classList.remove('unf'); }, 1100);
   }
-  function paintDetail() {
+  function paintDetail(fresh) {
     if (!dSel) return;
-    dView.tL = dSel.a - 0.4925 * dView.HR;
+    var gen = ++dView.gen; clearTimeout(dPT); clearTimeout(dStripT);
+    dView.tL = dSel.a - 0.4925 * dView.HR; dView.sz = innerWidth + 'x' + innerHeight;
     $('dDate').textContent = D.getFullYear() + '년 ' + (D.getMonth() + 1) + '월 ' + D.getDate() + '일 (' + DOW[D.getDay()] + ')';
     $('dPick').value = D.getFullYear() + '-' + pad2(D.getMonth() + 1) + '-' + pad2(D.getDate());
     var tdN = todayNoon(); $('dPick').max = tdN.getFullYear() + '-' + pad2(tdN.getMonth() + 1) + '-' + pad2(tdN.getDate()); $('dNext').classList.toggle('next-off', D >= tdN);
-    snapHide = dHidden; dView.outs = snapMany(dView.tL, dView.HR, [null].concat(PLANE_ORDER)); snapHide = null;
-    var sc = $('dStrip'), o0 = dView.outs[0]; sc.width = o0.width; sc.height = o0.height; sc.getContext('2d').drawImage(o0, 0, 0);
     var tL = dView.tL, HR = dView.HR, lab = ''; for (var hh = Math.ceil(tL); hh <= tL + HR; hh++) lab += '<span style="left:' + ((hh - tL) / HR * 100) + '%">' + pad2(((hh % 24) + 24) % 24) + ':00</span>';
     $('dLabels').innerHTML = lab;
-    var stack = $('dStack'); stack.innerHTML = '';
-    PLANE_ORDER.forEach(function (kk, idx) {
-      var pl = document.createElement('div'); pl.className = 'pl'; pl.dataset.k = kk;
-      pl.style.cssText = 'background:linear-gradient(135deg,' + VARS[kk].g[1] + '22,' + VARS[kk].g[2] + '14);transform:' + planeZ(idx, true) + ';opacity:' + (dHidden[kk] ? 0 : 1);
-      var c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; pl.appendChild(c); stack.appendChild(pl);
-    });
+    var stack = $('dStack');
+    if (fresh || stack.children.length !== PLANE_ORDER.length) {
+      stack.innerHTML = '';
+      if (fresh) { var sc0 = $('dStrip'); sc0.getContext('2d').clearRect(0, 0, sc0.width, sc0.height); }
+      PLANE_ORDER.forEach(function (kk, idx) {
+        var pl = document.createElement('div'); pl.className = 'pl'; pl.dataset.k = kk;
+        pl.style.cssText = 'background:linear-gradient(135deg,' + VARS[kk].g[1] + '22,' + VARS[kk].g[2] + '14);transform:' + planeZ(idx, true) + ';opacity:' + (dHidden[kk] ? 0 : 1);
+        var c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; pl.appendChild(c); stack.appendChild(pl);
+        var qa = Math.min(dSel.a, dSel.b), qb = Math.max(dSel.a, dSel.b); if (qb - qa < 0.25) qb = qa + 0.25;
+        planeBox(pl, Math.max(16, (qb - qa) / HR * innerWidth) / (0.535 * 0.45 * innerHeight));
+      });
+    } else PLANE_ORDER.forEach(function (kk) { var pl = stack.querySelector('[data-k="' + kk + '"]'); if (pl) pl.style.opacity = dHidden[kk] ? 0 : 1; });
     applyLV();
     $('dLegend').querySelectorAll('.pill').forEach(function (p, kk) { p.classList.toggle('off', !!dHidden[kk]); p.firstChild.innerHTML = dHidden[kk] ? EYEOFF : EYE; });
-    updateSelection();
+    dView.outs = [];
+    updateSelection(0);
+    var step = 0;
+    function next() {
+      if (gen !== dView.gen) return;
+      if (step === 0) paintStrip();
+      else if (step <= PLANE_ORDER.length) { var i = step - 1; dView.outs[i] = snapMany(dView.tL, dView.HR, [PLANE_ORDER[i]], dQ, PL_BAND)[0]; cropPlane(i); }
+      else return;
+      step++; dPT = setTimeout(next, 16);
+    }
+    dPT = setTimeout(next, 50);
   }
-  /* the part that changes when the selection changes: range label, window box, layers (cropped), insight */
-  function updateSelection() {
-    if (!dSel || !dView.outs) return;
+  /* the strip (all variables, dimmed outside the chosen range). Its render time tells how fast this machine is: slow ones get smaller layer snapshots */
+  function paintStrip() {
+    if (!dSel) return;
+    var a = Math.min(dSel.a, dSel.b), b = Math.max(dSel.a, dSel.b); if (b - a < 0.25) b = a + 0.25;
+    var t0 = performance.now();
+    snapDim = { a: a, b: b }; snapHide = dHidden; var so = snapMany(dView.tL, dView.HR, [null], 1)[0]; snapDim = null; snapHide = null;
+    var scv = $('dStrip'), sx = scv.getContext('2d');
+    if (scv.width !== so.width || scv.height !== so.height) { scv.width = so.width; scv.height = so.height; } else sx.clearRect(0, 0, scv.width, scv.height);
+    sx.drawImage(so, 0, 0);
+    var ms = performance.now() - t0; if (!dView.outs.length) dQ = Math.min(dQ, ms > 260 ? 0.62 : ms > 120 ? 0.8 : 1);
+  }
+  /* one layer = a crop of its cached snapshot (cheap, so it can follow the drag) */
+  function cropPlane(idx) {
+    var o = dView.outs[idx]; if (!o || !dSel) return;
+    var a = Math.min(dSel.a, dSel.b), b = Math.max(dSel.a, dSel.b); if (b - a < 0.25) b = a + 0.25;
+    var pl = $('dStack').querySelector('[data-k="' + PLANE_ORDER[idx] + '"]'); if (!pl) return;
+    var tL = dView.tL, HR = dView.HR, sx = Math.max(0, Math.round((a - tL) / HR * o.width)), sw = Math.max(16, Math.round((b - a) / HR * o.width)), sh = o.height;
+    sw = Math.min(sw, o.width - sx); if (sw < 4) return;
+    var c = pl.firstChild; c.width = sw; c.height = sh; var cx = c.getContext('2d'); cx.clearRect(0, 0, sw, sh); cx.drawImage(o, sx, 0, sw, sh, 0, 0, sw, sh); c.classList.add('rd');
+    planeBox(pl, sw / sh);
+  }
+  function planeBox(pl, ar) {
+    var wp = ar >= 1 ? 100 : 100 * ar, hp = ar >= 1 ? 100 / ar : 100;
+    pl.style.width = wp + '%'; pl.style.height = hp + '%'; pl.style.left = ((100 - wp) / 2) + '%'; pl.style.top = ((100 - hp) / 2) + '%';
+  }
+  /* the part that changes when the selection changes: range label, window box, layers (cropped), insight. strip: 0 = leave it, 1 = redraw once dragging pauses, undefined = redraw now */
+  function updateSelection(strip) {
+    if (!dSel) return;
     var a = Math.min(dSel.a, dSel.b), b = Math.max(dSel.a, dSel.b); if (b - a < 0.25) b = a + 0.25;
     var tL = dView.tL, HR = dView.HR;
     $('dRange').textContent = fmtT(a) + '-' + fmtT(b);
-    snapDim = { a: a, b: b }; snapHide = dHidden; var so = snapMany(dView.tL, dView.HR, [null])[0]; snapDim = null; snapHide = null;
-    var scv = $('dStrip'); scv.width = so.width; scv.height = so.height; scv.getContext('2d').drawImage(so, 0, 0);
     var win = $('dWin'); win.style.left = ((a - tL) / HR * 100) + '%'; win.style.width = Math.max(0.4, (b - a) / HR * 100) + '%';
-    PLANE_ORDER.forEach(function (kk, idx) {
-      var o = dView.outs[idx + 1], pl = $('dStack').querySelector('[data-k="' + kk + '"]'); if (!pl) return;
-      var sx = Math.max(0, Math.round((a - tL) / HR * o.width)), sw = Math.max(16, Math.round((b - a) / HR * o.width)), sy = Math.round(o.height * 0.18), sh = Math.round(o.height * 0.535);
-      sw = Math.min(sw, o.width - sx); if (sw < 4) return;
-      var c = pl.firstChild; c.width = sw; c.height = sh; var cx = c.getContext('2d'); cx.clearRect(0, 0, sw, sh); cx.drawImage(o, sx, sy, sw, sh, 0, 0, sw, sh);
-      var ar = sw / sh, wp = ar >= 1 ? 100 : 100 * ar, hp = ar >= 1 ? 100 / ar : 100;
-      pl.style.width = wp + '%'; pl.style.height = hp + '%'; pl.style.left = ((100 - wp) / 2) + '%'; pl.style.top = ((100 - hp) / 2) + '%';
-    });
+    for (var i = 0; i < PLANE_ORDER.length; i++) cropPlane(i);
     var P1 = insightFor(a, b); dSel.ins = P1.ins; dSel.f = P1.f;
     $('dText').textContent = P1.ins.d;
     $('dCards').innerHTML = P1.ins.r.map(function (r) { return '<div class="dc">' + ICON[r[0]] + '<b>' + P1.f(r[2]) + '</b><small>' + P1.f(r[1]) + '</small></div>'; }).join('');
+    if (strip === 0) return;
+    clearTimeout(dStripT);
+    if (strip === 1) dStripT = setTimeout(paintStrip, 150); else paintStrip();
   }
   /* drag on the strip to pick a new range */
   (function () {
     var hit = $('dHit'), dg = null, raf = 0;
     function tAt(e) { var r = $('dStrip').getBoundingClientRect(); return Math.max(dView.tL, Math.min(dView.tL + dView.HR, dView.tL + (e.clientX - r.left) / r.width * dView.HR)); }
-    function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; updateSelection(); }); }
+    function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; updateSelection(1); }); }
     hit.addEventListener('pointerdown', function (e) { dg = { id: e.pointerId, x: e.clientX, prev: { a: dSel.a, b: dSel.b }, moved: false }; var t = tAt(e); dSel.a = t; dSel.b = t; try { hit.setPointerCapture(e.pointerId); } catch (_) {} });
     hit.addEventListener('pointermove', function (e) { if (!dg || e.pointerId !== dg.id) return; if (Math.abs(e.clientX - dg.x) > 4) dg.moved = true; dSel.b = tAt(e); if (dg.moved) sched(); });
     function up(e) { if (!dg || e.pointerId !== dg.id) return; if (!dg.moved) { dSel.a = dg.prev.a; dSel.b = dg.prev.b; } else { var lo = Math.min(dSel.a, dSel.b), hi = Math.max(dSel.a, dSel.b); dSel.a = lo; dSel.b = Math.max(hi, lo + 0.25); } var mv = dg.moved; dg = null; updateSelection(); if (mv) unfold(); }
@@ -1811,9 +1846,9 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
       b.addEventListener('click', function () { dHidden[k] = dHidden[k] ? 0 : 1; var pl = $('dStack').querySelector('[data-k="' + k + '"]'); if (pl) pl.style.opacity = dHidden[k] ? 0 : 1; b.classList.toggle('off', !!dHidden[k]); b.firstChild.innerHTML = dHidden[k] ? EYEOFF : EYE; updateSelection(); });
       $('dLegend').appendChild(b);
     });
-    d.classList.add('show'); void d.offsetWidth; d.classList.add('in'); paintDetail(); unfold();
+    d.classList.add('show'); void d.offsetWidth; d.classList.add('in'); paintDetail(true); unfold();
   }
-  function closeDetail() { var d = $('detail'); d.classList.remove('in'); setTimeout(function () { d.classList.remove('show'); dirty = true; }, 250); }
+  function closeDetail() { var d = $('detail'); dView.gen++; clearTimeout(dPT); clearTimeout(dStripT); d.classList.remove('in'); setTimeout(function () { d.classList.remove('show'); resize(true); dirty = true; }, 250); }
   function shiftDay(n) { var nd = new Date(D); nd.setDate(nd.getDate() + n); if (nd > todayNoon()) return; D = nd; refreshDate(false); dirty = true; if (dSel) paintDetail(); }
   $('dMain').addEventListener('click', closeDetail);
   $('dPrev').addEventListener('click', function () { shiftDay(-1); });
@@ -1858,7 +1893,8 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   document.addEventListener('pointerdown', function (e) { if (calIn && !calPop.contains(e.target) && !(e.target.closest && e.target.closest('label.cal'))) calClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && calIn) calClose(); });
   window.addEventListener('resize', function () { if (calIn) calPlace(); });
-  window.addEventListener('resize', function () { if ($('detail').classList.contains('show')) paintDetail(); });
+  var dRsT = 0;
+  window.addEventListener('resize', function () { if (!$('detail').classList.contains('show')) return; clearTimeout(dRsT); dRsT = setTimeout(function () { if (dView.sz !== innerWidth + 'x' + innerHeight) paintDetail(); }, 220); });
 
   /* ---------- Record modal ---------- */
   function openRec() { $('scrim2').classList.add('show'); $('rec').classList.add('show'); try { $('recText').value = localStorage.getItem('eeroNote') || ''; } catch (_) {} setTimeout(function () { $('recText').focus(); }, 120); }
