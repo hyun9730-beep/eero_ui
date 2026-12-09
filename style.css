@@ -177,21 +177,21 @@ body.pulse .top .left,body.pulse #legend,body.pulse #rail,body.pulse #cv,body.pu
 #dRight #dCards{align-self:stretch}
 /* recover popups */
 #scrim3{z-index:30}
-.rcv{position:fixed;left:50%;top:50%;z-index:31;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:calc(4.9*var(--u));width:650px;max-width:92vw;padding:calc(24.4*var(--u));border-radius:calc(9.75*var(--u));background:radial-gradient(107.33% 107.34% at 54.52% 0%,#F6FFE3 3.71%,#EFF7FF 24.82%,#FFF 64.68%);box-shadow:0 calc(8*var(--u)) calc(40*var(--u)) rgba(30,40,60,.16);opacity:0;pointer-events:none;transform:translate(-50%,-48%);transition:opacity .22s,transform .22s;text-align:center}.rcv>*{align-self:stretch}
+.rcv{position:fixed;left:50%;top:50%;z-index:31;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:calc(4.9*var(--u));width:calc(316.9*var(--u));max-width:92vw;padding:calc(24.4*var(--u));border-radius:calc(9.75*var(--u));background:radial-gradient(107.33% 107.34% at 54.52% 0%,#F6FFE3 3.71%,#EFF7FF 24.82%,#FFF 64.68%);box-shadow:0 calc(8*var(--u)) calc(40*var(--u)) rgba(30,40,60,.16);opacity:0;pointer-events:none;transform:translate(-50%,-48%);transition:opacity .22s,transform .22s;text-align:center}.rcv>*{align-self:stretch}
 #scrim3{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(66,72,84,.5)}
-.rcv.q h2 span{line-height:1.6}.rcv h2.intro{margin-left:-20px;margin-right:-20px}.rcv h2.intro span{white-space:nowrap}.rcv.q h2{display:flex;flex-direction:column;align-items:center;gap:20px;align-self:stretch;line-height:1.15}.rcv .src{display:inline-flex;align-items:center;gap:.3em;margin:0 .2em 0 .25em;padding:0 0 .02em;color:#6A6C71;vertical-align:middle;line-height:1.2;position:relative;top:-.08em}.rcv .src img{width:1.25em;height:1.25em;flex:none;display:block}
+.rcv.q h2 span{line-height:1.6}.rcv h2.intro{margin-left:calc(-9.75*var(--u));margin-right:calc(-9.75*var(--u))}.rcv h2.intro span{white-space:nowrap}.rcv.q h2{display:flex;flex-direction:column;align-items:center;gap:calc(9.75*var(--u));align-self:stretch;line-height:1.15}.rcv .src{display:inline-flex;align-items:center;gap:.3em;margin:0 .2em 0 .25em;padding:0 0 .02em;color:#6A6C71;vertical-align:middle;line-height:1.2;position:relative;top:-.08em}.rcv .src img{width:1.25em;height:1.25em;flex:none;display:block}
 .rcv.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
 .rcv h2{margin:0 0 calc(15.6*var(--u));font-size:calc(11.1*var(--u));font-weight:500;letter-spacing:-.02em;line-height:1.4;color:#26282D;word-break:keep-all}
 .rcv .opts{display:flex;flex-direction:column;gap:calc(7.3*var(--u))}
 .rcv .opt{display:flex;justify-content:center;align-items:center;gap:calc(3.97*var(--u));align-self:stretch;padding:calc(7.31*var(--u)) calc(9.26*var(--u));border-radius:calc(19.5*var(--u));background:rgba(0,0,0,.06);font-size:calc(10.1*var(--u));line-height:1.9;font-weight:500;color:#2B2D33;letter-spacing:-.02em;transition:background .15s,transform .15s}
 .rcv .opt:hover{background:rgba(0,0,0,.1)}.rcv .opt:active{transform:scale(.99)}
-.rcv .msg{display:flex;flex-direction:column;align-items:center;gap:14px;align-self:stretch;margin:0}.rcv .msg p:last-child{margin:0}.rcv.rec,.rcv.map{gap:calc(20.5*var(--u))}
+.rcv .msg{display:flex;flex-direction:column;align-items:center;gap:calc(6.8*var(--u));align-self:stretch;margin:0}.rcv .msg p:last-child{margin:0}.rcv.rec,.rcv.map{gap:calc(20.5*var(--u))}
 .rcv .msg p{margin:0;font-size:calc(11.1*var(--u));font-weight:600;line-height:1.62;letter-spacing:-.02em;color:#26282D;word-break:keep-all}
 .rcv .rcta{display:flex;align-items:center;justify-content:center;gap:calc(3.97*var(--u));box-sizing:border-box;width:100%;padding:calc(7.31*var(--u)) calc(9.26*var(--u));border-radius:calc(19.5*var(--u));color:#fff;font-size:calc(10.1*var(--u));line-height:1.9;letter-spacing:-.02em;font-weight:700;text-decoration:none;background:radial-gradient(65.85% 230.38% at 50% 30.6%,rgba(0,0,0,.81) 0%,rgba(0,58,162,.81) 100%);box-shadow:-3px -5px 9.6px 0 rgba(0,0,0,.25) inset}
 .rcv.ok{width:min(calc(300*var(--u)),92vw);padding:calc(40*var(--u)) calc(20*var(--u)) calc(38*var(--u))}
 .rcv.ok h2{margin:0;font-size:calc(11.4*var(--u));font-weight:600;line-height:1.65;letter-spacing:-.02em}
 .rcv .rcta svg{width:calc(14.4*var(--u));height:calc(14.4*var(--u))}.rcv .rcta img{width:calc(14.4*var(--u));height:calc(14.4*var(--u));display:block;flex:none}
-.rcv.rec{text-align:center;width:550px}
+.rcv.rec{text-align:center;width:calc(268.1*var(--u))}
 .rcv.rec h2{margin:0 0 calc(5*var(--u));font-size:calc(11.1*var(--u));font-weight:600;line-height:1.62}
 .rcv.rec p{margin:0;font-size:calc(9.6*var(--u));line-height:1.6;color:#6A6C71;letter-spacing:-.02em;word-break:keep-all}
 /* first-visit guides (same form as the eero card guide: glass pill, pulsing hand) */
