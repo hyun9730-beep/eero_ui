@@ -74,7 +74,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;bac
 body.pulse #pulse{display:block}
 body.pulse .top .left,body.pulse #legend,body.pulse #rail,body.pulse #cv,body.pulse #axis,body.pulse #sel,body.pulse #pop,body.pulse #panel{visibility:hidden!important}
 .pcard{position:absolute;left:calc(49*var(--u));top:calc(29*var(--u));width:calc(270*var(--u));height:calc(468*var(--u));border-radius:calc(12*var(--u));background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(246,250,252,.82));box-shadow:0 calc(8*var(--u)) calc(40*var(--u)) rgba(70,90,120,.09);display:flex;flex-direction:column;align-items:center;padding:calc(48*var(--u)) calc(20*var(--u)) calc(20*var(--u))}
-#pClock{margin:0;font-family:var(--ui);font-weight:500;font-size:calc(63*var(--u));line-height:1;letter-spacing:-.045em;background:linear-gradient(90deg,#585B5E 0%,#6D727A 55%,#8390A4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+#pClock{margin:0;font-family:var(--ui);font-weight:500;font-size:calc(63*var(--u));line-height:1;letter-spacing:-.03em;background:linear-gradient(90deg,#585B5E 0%,#6D727A 55%,#8390A4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 #pDate{margin:calc(10*var(--u)) 0 0;font-family:var(--ui);font-size:calc(18*var(--u));font-weight:400;color:#8B8E94;letter-spacing:-.01em}
 #pGap{flex:1}
 #pStage{position:absolute;left:calc(300*var(--u));right:0;top:0;bottom:0;pointer-events:none}#pStage canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -161,7 +161,7 @@ body.pulse .top .left,body.pulse #legend,body.pulse #rail,body.pulse #cv,body.pu
 .seg button[aria-pressed=true]{color:#fff;background:radial-gradient(65.85% 230.38% at 50% 30.6%,rgba(0,0,0,.81) 0%,rgba(0,58,162,.81) 100%);box-shadow:calc(-1.5*var(--u)) calc(-2.4*var(--u)) calc(4.7*var(--u)) 0 rgba(0,0,0,.25) inset}
 .dbar .rb{color:#fff;background:radial-gradient(65.85% 230.38% at 50% 30.6%,rgba(0,0,0,.81) 0%,rgba(0,58,162,.81) 100%);box-shadow:calc(-1.5*var(--u)) calc(-2.4*var(--u)) calc(4.7*var(--u)) 0 rgba(0,0,0,.25) inset}
 #pClock{padding:0 .08em}
-#pClock .col{display:inline-block;margin:0 .1em;position:relative;top:-.14em}
+#pClock .col{display:inline-block;margin:0 .1em;position:relative;top:-.1em}
 .next-off{opacity:.35;pointer-events:none}
 #cv{touch-action:none}
 #thGear .gearold{display:none}
