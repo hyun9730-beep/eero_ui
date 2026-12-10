@@ -82,6 +82,11 @@ body.pulse .top .left,body.pulse #legend,body.pulse #rail,body.pulse #cv,body.pu
 #pDesc{margin:calc(10*var(--u)) 0 calc(18*var(--u));font-size:calc(11*var(--u));line-height:1.58;color:#8E9197;text-align:center;letter-spacing:-.015em;word-break:keep-all;max-width:calc(210*var(--u))}
 .pcta,.rec .done,.dbar .rb{display:flex;justify-content:center;align-items:center;border-radius:60px;color:#fff;font-weight:500;background:radial-gradient(65.85% 230.38% at 50% 30.6%,rgba(0,0,0,.81) 0%,rgba(0,58,162,.81) 100%);box-shadow:-3px -5px 9.6px 0 rgba(0,0,0,.25) inset}
 .pcta{width:100%;height:calc(30*var(--u));font-size:calc(9.4*var(--u));font-weight:700}
+/* press: a soft blue light blooms from the centre of the button and spreads sideways */
+.pcta,.rcv .rcta,.pop .go,.dbar .rb,.rec .done{position:relative;isolation:isolate;overflow:hidden}
+#thDone{isolation:isolate;overflow:hidden}
+.pcta::before,.rcv .rcta::before,.pop .go::before,.dbar .rb::before,.rec .done::before,#thDone::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse 33% 124% at 50% 50%,rgba(66,170,255,1) 0%,rgba(66,170,255,.82) 38%,rgba(66,170,255,.36) 70%,rgba(66,170,255,0) 100%);opacity:0;transform:scaleX(.1);transition:opacity 1.9s ease,transform 1.9s ease}
+.pcta.lit::before,.rcv .rcta.lit::before,.pop .go.lit::before,.dbar .rb.lit::before,.rec .done.lit::before,#thDone.lit::before{opacity:.87;transform:scaleX(1);transition:opacity .55s ease-out,transform .3s cubic-bezier(.2,.7,.2,1)}
 /* ---- Detail ---- */
 #detail{position:fixed;inset:0;z-index:9;display:none;opacity:0;transition:opacity .25s ease;background:radial-gradient(120% 55% at 50% 108%,rgba(206,223,247,.85),rgba(206,223,247,0) 70%),linear-gradient(180deg,#F8F9F8 0%,#F5F7F6 60%,#F1F5F8 100%)}
 #detail.show{display:block}#detail.in{opacity:1}

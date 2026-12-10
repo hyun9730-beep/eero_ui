@@ -1491,7 +1491,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     var P0 = insightFor(a, b), ins = P0.ins, f = P0.f; lastPop = { a: a, b: b, ins: ins, f: f };
     popEl.innerHTML = '<h2>' + ins.t + '</h2><div class="obs"><b>주요 관찰 데이터</b><div class="lines">' +
       ins.r.map(function (r) { return '<div>' + ICON1[r[0]] + '<span>' + f(r[1]) + '</span></div>'; }).join('') + '</div></div><button class="go" type="button">자세히 보기</button>';
-    popEl.querySelector('.go').addEventListener('click', function () { if (lastPop) { var lp = lastPop; clearSel(); openDetail({ a: lp.a, b: lp.b, ins: lp.ins, f: lp.f }); } });
+    popEl.querySelector('.go').addEventListener('click', function () { if (lastPop) { var lp = lastPop; setTimeout(function () { clearSel(); openDetail({ a: lp.a, b: lp.b, ins: lp.ins, f: lp.f }); }, GL.delay * 1000); } });
   }
   function clearSel() { sel = null; sdrag = null; rsel = null; clearTimeout(rhold); selEl.hidden = true; popEl.classList.remove('show'); dirty = true; }
   function tAtX(x) { return T0 + x / (cw / HOURS); }
@@ -1923,14 +1923,16 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   /* ---------- Record modal ---------- */
   function openRec() { $('scrim2').classList.add('show'); $('rec').classList.add('show'); try { $('recText').value = localStorage.getItem('eeroNote') || ''; } catch (_) {} setTimeout(function () { $('recText').focus(); }, 120); }
   function closeRec() { $('scrim2').classList.remove('show'); $('rec').classList.remove('show'); }
-  $('dRec').addEventListener('click', openRec);
+  $('dRec').addEventListener('click', function () { setTimeout(openRec, GL.delay * 1000); });
   $('scrim2').addEventListener('click', closeRec);
   $('recDone').addEventListener('click', function () {
     var v = $('recText').value.trim(); try { localStorage.setItem('eeroNote', v); } catch (_) {}
+    setTimeout(function () {
     closeRec();
     if (!v) { toast('입력된 내용이 없어요'); return; }
     rcvShow('ok', '<h2>기록을 확인했어요.<br>해당 내용은 정성 데이터로 분류되어<br>다음 분석에 활용될 예정이에요!</h2>');
     rcvTimer = setTimeout(rcvClose, 2800);
+    }, GL.delay * 1000);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('rec').classList.contains('show')) closeRec(); else if ($('detail').classList.contains('show')) closeDetail(); } });
 
@@ -2024,7 +2026,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   function openThemes() { clearSel(); thPending = null; paintThemes(); var d = $('themeScr'); d.classList.add('show'); void d.offsetWidth; d.classList.add('in'); clearTimeout(thHideT); thHideT = setTimeout(function () { thHide = true; }, 320); }
   function closeThemes() { var d = $('themeScr'); clearTimeout(thHideT); thHide = false; dirty = true; d.classList.remove('in'); setTimeout(function () { d.classList.remove('show'); }, 250); }
   Array.prototype.forEach.call(document.querySelectorAll('.thcard'), function (b) { b.addEventListener('click', function () { thPending = b.getAttribute('data-th'); paintThemes(); }); });
-  $('thDone').addEventListener('click', function () { if (thPending && thPending !== theme) { setTheme(thPending); toast((thPending === 'shape' ? 'Shape' : 'Fluid') + ' 테마를 적용했어요'); } closeThemes(); });
+  $('thDone').addEventListener('click', function () { setTimeout(function () { if (thPending && thPending !== theme) { setTheme(thPending); toast((thPending === 'shape' ? 'Shape' : 'Fluid') + ' 테마를 적용했어요'); } closeThemes(); }, GL.delay * 1000); });
   $('thGear').addEventListener('click', closeThemes);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('themeScr').classList.contains('show')) closeThemes(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty = true; sigR = ''; });
@@ -2105,15 +2107,17 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   var rcvEl = $('rcv'), rcvScrim = $('scrim3'), rcvK = 0;
   var rcvTimer = 0;
   function rcvShow(cls, html) { clearTimeout(rcvTimer); rcvEl.className = 'rcv ' + cls; rcvEl.innerHTML = html; void rcvEl.offsetWidth; rcvEl.classList.add('show'); rcvScrim.classList.add('show'); }
+  var GL = { hold: 1.1, delay: 0.4 };  /* CTA blue glow: how long it stays lit, and the pause before the button's action runs */
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.pcta, .rcv .rcta, .pop .go, .dbar .rb, .rec .done, #thDone'); if (!b) return; b.classList.add('lit'); setTimeout(function () { b.classList.remove('lit'); }, GL.hold * 1000); }, true);
   function rcvClose() { rcvEl.classList.remove('show'); rcvScrim.classList.remove('show'); }
   function rcvResult(i) {
     var R = RCV[rcvK].r[i];
     if (R.t === 'map') {
       rcvShow('map', '<div class=\'msg\'>' + R.p.filter(function (l) { return l[0]; }).map(function (l) { return '<p>' + l[0] + (l[1] ? '<br>' + l[1] : '') + '</p>'; }).join('') + '</div><a class=\'rcta\' href=\'' + (R.x ? R.x.u : 'https://map.kakao.com/link/search/' + encodeURIComponent(R.q)) + '\' target=\'_blank\' rel=\'noopener\'>' + (R.x ? NAVER + R.x.l : KAKAO + '카카오맵으로 이동하기') + '</a>');
-      rcvEl.querySelector('.rcta').addEventListener('click', function () { setTimeout(rcvClose, 200); });
+      rcvEl.querySelector('.rcta').addEventListener('click', function () { setTimeout(rcvClose, GL.delay * 1000 + 380); });
     } else {
       rcvShow('rec', '<div class=\'txt\'><h2>' + R.h + '</h2><p>' + R.d + '</p></div><button type=\'button\' class=\'rcta\'>' + R.b + '</button>');
-      rcvEl.querySelector('.rcta').addEventListener('click', function () { rcvClose(); if (R.m !== null) toast(R.m || '좋아요, 지금부터 천천히 회복해봐요'); });
+      rcvEl.querySelector('.rcta').addEventListener('click', function () { setTimeout(function () { rcvClose(); if (R.m !== null) toast(R.m || '좋아요, 지금부터 천천히 회복해봐요'); }, GL.delay * 1000); });
     }
   }
   var GMAIL = '<img alt="" decoding="async" src="data:image/webp;base64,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">';
@@ -2127,7 +2131,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   /* "새로운 업무가 생겼어요": no recovery questions, offer a focus mode instead */
   function rcvWork() {
     rcvShow('rec', '<div class=\'txt\'><h2>일에 집중할 수 있는 모드를 만들어줄게요</h2><p>알림은 잠시 줄이고,<br>지금 해야 할 일에만 몰입할 수 있도록 도와줄게요.</p></div><button type=\'button\' class=\'rcta\'>집중 모드 켜기</button>');
-    rcvEl.querySelector('.rcta').addEventListener('click', rcvClose);
+    rcvEl.querySelector('.rcta').addEventListener('click', function () { setTimeout(rcvClose, GL.delay * 1000); });
   }
   function rcvAsk() {
     var lo = 2; /* fixed to the "잠시 쉬는 시간" question set */
@@ -2137,7 +2141,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   }
   rcvScrim.addEventListener('click', rcvClose);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') rcvClose(); });
-  $('pCta').addEventListener('click', rcvOpen);
+  $('pCta').addEventListener('click', function () { setTimeout(rcvOpen, GL.delay * 1000); });
 
   applyPreset('metaball', true);
   refreshDate(false); UI.seedPrev = UI.seed;
