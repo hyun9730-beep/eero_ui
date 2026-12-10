@@ -1,4 +1,10 @@
 
+/* fonts load without blocking the first paint; the canvases redraw once they arrive */
+(function(){var u=["https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300..800&display=swap","https://use.typekit.net/uhj0jka.css"];
+u.forEach(function(h){var l=document.createElement("link");l.rel="stylesheet";l.href=h;l.media="print";l.onload=function(){l.media="all"};l.onerror=function(){l.media="all"};document.head.appendChild(l)});
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",function(){window.dispatchEvent(new Event("resize"))})})();
+;
+
 var MODEL = (function () {
   'use strict';
   var MAXC = 192, TAU = 6.283185307, PAD = 3, NCUM = 288;
@@ -1629,7 +1635,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
 
   function resize(noDraw) {
     cw = window.innerWidth; ch = window.innerHeight;
-    dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.85, dpr * qScale);
+    dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.6, dpr * qScale);
     cv.width = axisCv.width = $('cvDrop').width = $('cvSh').width = Math.round(cw * dpr); cv.height = axisCv.height = $('cvDrop').height = $('cvSh').height = Math.round(ch * dpr);
     sigR = '';
     if (noDraw === true) return;
@@ -1643,9 +1649,9 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     if (gDrew && drew) { var iv = now - gPrev; if (iv < 300) { gAcc += iv; gN++; } }
     gPrev = now; gDrew = drew;
     if (gN >= 40) {
-      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 38; gAcc = 0; gN = 0;
+      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 30; gAcc = 0; gN = 0;
       if (avg > thr && now > gHold) {
-        if (qScale > 0.86) { qScale = Math.max(0.85, qScale * 0.93); gHold = now + 1500; resize(); }
+        if (qScale > 0.61) { qScale = Math.max(0.6, qScale * 0.85); gHold = now + 1500; resize(); }
         else if (theme === 'shape' && shInt < 60) { shInt = shInt < 40 ? 45 : 62; gHold = now + 1500; }
       }
     }
@@ -1989,14 +1995,14 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
   function pGov(ts) {
     if (location.search.indexOf('nogov') >= 0) return;
     var iv = ts - pLastTs; pLastTs = ts; if (iv > 0 && iv < 300) { pAcc += iv; pN++; }
-    if (pN >= 40) { var avg = pAcc / pN; pAcc = 0; pN = 0; if (avg > 38 && pQ > 0.86 && ts > pHold) { pQ = Math.max(0.85, pQ * 0.93); pHold = ts + 1500; } }
+    if (pN >= 40) { var avg = pAcc / pN; pAcc = 0; pN = 0; if (avg > 30 && pQ > 0.61 && ts > pHold) { pQ = Math.max(0.6, pQ * 0.85); pHold = ts + 1500; } }
   }
   function pulseGfx(ts) {
     if (!pulseOn) return; pRaf = requestAnimationFrame(pulseGfx); if (thHide || rcvEl.classList.contains('show')) return;
     var st = $('pStage'), cm = $('pMeta'), cd = $('pDrop'), csh = $('pShadow'), rr = st.getBoundingClientRect(); if (rr.width < 10) return;
     var shape = theme === 'shape', dt = Math.min(0.05, Math.max(0, (ts - pPrev) / 1000)); pPrev = ts;
     if (pSh === null) { pSh = csh.getContext('2d'); pMetaR = PE.makeMetaGL(cm) || false; pDropR = PE.makeDropGL(cd) || false; }
-    pGov(ts); var dpr2 = Math.max(0.85, Math.min(window.devicePixelRatio || 1, 2) * pQ), Wp = Math.round(rr.width * dpr2), Hp = Math.round(rr.height * dpr2);
+    pGov(ts); var dpr2 = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 1.5) * pQ), Wp = Math.round(rr.width * dpr2), Hp = Math.round(rr.height * dpr2);
     if (cd.width !== Wp || cd.height !== Hp) { cd.width = cm.width = csh.width = Wp; cd.height = cm.height = csh.height = Hp; }
     cm.style.display = !shape && pMetaR ? 'block' : 'none'; cd.style.display = shape && pDropR ? 'block' : 'none';
     var t = (ts / 1000) % 600, k;
