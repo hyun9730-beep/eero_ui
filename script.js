@@ -1635,7 +1635,7 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
 
   function resize(noDraw) {
     cw = window.innerWidth; ch = window.innerHeight;
-    dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.6, dpr * qScale);
+    dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (cw * ch)))); dpr = Math.max(0.7, dpr * qScale);
     cv.width = axisCv.width = $('cvDrop').width = $('cvSh').width = Math.round(cw * dpr); cv.height = axisCv.height = $('cvDrop').height = $('cvSh').height = Math.round(ch * dpr);
     sigR = '';
     if (noDraw === true) return;
@@ -1649,9 +1649,9 @@ G.EeroCard = { CARD, QS, BG, BG_CSS, clamp, newState, buildBase, homeOf, particl
     if (gDrew && drew) { var iv = now - gPrev; if (iv < 300) { gAcc += iv; gN++; } }
     gPrev = now; gDrew = drew;
     if (gN >= 40) {
-      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 30; gAcc = 0; gN = 0;
+      var avg = gAcc / gN, thr = (theme === 'shape' && !reduced) ? (shInt < 40 ? 33 : shInt < 55 ? 50 : 67) * 1.4 : 34; gAcc = 0; gN = 0;
       if (avg > thr && now > gHold) {
-        if (qScale > 0.61) { qScale = Math.max(0.6, qScale * 0.85); gHold = now + 1500; resize(); }
+        if (qScale > 0.71) { qScale = Math.max(0.7, qScale * 0.9); gHold = now + 1500; resize(); }
         else if (theme === 'shape' && shInt < 60) { shInt = shInt < 40 ? 45 : 62; gHold = now + 1500; }
       }
     }
