@@ -1,0 +1,131 @@
+<!doctype html><html><head><script>window.EERO_LITE=(function(){var u=navigator.userAgent,q=location.search;try{if(parent!==window)q+=parent.location.search}catch(e){}if(/nolite/.test(q))return false;return /lite/.test(q)||/Web0S|webOS|SmartTV|NetCast|HbbTV|Tizen/i.test(u)})();if(window.EERO_LITE)document.documentElement.classList.add("lite");</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="css/timeline.css"><link rel="stylesheet" href="https://use.typekit.net/uhj0jka.css"></head><body>
+<title>eero / Metaball Timeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+
+
+<div class="app">
+  <header class="head">
+    <div class="titles">
+      <h1>eero <span>/ Metaball Timeline</span></h1>
+      <p id="hint">Sample data. Move the pointer over the field to swell nearby blobs.</p>
+    </div>
+    <div class="view" role="group" aria-label="View">
+      <div class="seg">
+        <button type="button" class="segb" id="mMerged" aria-pressed="true">Merged</button>
+        <button type="button" class="segb" id="mLayers" aria-pressed="false">Layers</button>
+      </div>
+      <button type="button" class="btn" id="expand" disabled>Collapse layers</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <main class="stage" id="stage">
+      <canvas id="gl" role="img" aria-label="Five lanes of blobs over 24 hours. Blobs grow and connect when they are large and close."></canvas>
+      <canvas id="axis" aria-hidden="true"></canvas>
+      <div class="stack" id="stack"></div>
+      <div class="tip" id="tip" aria-hidden="true"></div>
+      <p class="nogl" id="nogl" hidden>WebGL 2 is not available in this browser. Open the page in a recent desktop browser.</p>
+    </main>
+  </div>
+
+  <section class="dock" aria-label="Controls">
+    <div class="grp">
+      <h2>Layers / level</h2>
+      <div class="ctls">
+        <div class="ctl" data-i="0" style="--c:#F39B4A">
+          <div class="row"><input type="checkbox" class="chk" id="c0" checked aria-label="Show Orange layer"><label for="v0"><span class="k">A</span>Orange</label><output id="o0" for="v0">60</output></div>
+          <input type="range" id="v0" min="0" max="100" step="1" value="60">
+        </div>
+        <div class="ctl" data-i="1" style="--c:#5FBDFF">
+          <div class="row"><input type="checkbox" class="chk" id="c1" checked aria-label="Show Blue layer"><label for="v1"><span class="k">B</span>Blue</label><output id="o1" for="v1">60</output></div>
+          <input type="range" id="v1" min="0" max="100" step="1" value="60">
+        </div>
+        <div class="ctl" data-i="2" style="--c:#D2F05E">
+          <div class="row"><input type="checkbox" class="chk" id="c2" checked aria-label="Show Lime layer"><label for="v2"><span class="k">C</span>Lime</label><output id="o2" for="v2">60</output></div>
+          <input type="range" id="v2" min="0" max="100" step="1" value="60">
+        </div>
+        <div class="ctl" data-i="3" style="--c:#4FD0CC">
+          <div class="row"><input type="checkbox" class="chk" id="c3" checked aria-label="Show Teal layer"><label for="v3"><span class="k">D</span>Teal</label><output id="o3" for="v3">60</output></div>
+          <input type="range" id="v3" min="0" max="100" step="1" value="60">
+        </div>
+        <div class="ctl" data-i="4" style="--c:#B98CFF">
+          <div class="row"><input type="checkbox" class="chk" id="c4" checked aria-label="Show Violet layer"><label for="v4"><span class="k">E</span>Violet</label><output id="o4" for="v4">60</output></div>
+          <input type="range" id="v4" min="0" max="100" step="1" value="60">
+        </div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h2>Field</h2>
+      <div class="ctls">
+        <div class="ctl">
+          <div class="row"><label for="merge">Merge Strength</label><output id="omerge" for="merge">10</output></div>
+          <input type="range" id="merge" min="0" max="100" step="1" value="10">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="soft">Edge Softness</label><output id="osoft" for="soft">40</output></div>
+          <input type="range" id="soft" min="0" max="100" step="1" value="40">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="size">Blob Size</label><output id="osize" for="size">50</output></div>
+          <input type="range" id="size" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="dens">Time Density</label><output id="odens" for="dens">31</output></div>
+          <input type="range" id="dens" min="0" max="100" step="1" value="30">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="contrast">Size Contrast</label><output id="ocontrast" for="contrast">70</output></div>
+          <input type="range" id="contrast" min="0" max="100" step="1" value="70">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="scatter">Y Scatter</label><output id="oscatter" for="scatter">100</output></div>
+          <input type="range" id="scatter" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="drift">Lane Drift</label><output id="odrift" for="drift">45</output></div>
+          <input type="range" id="drift" min="0" max="100" step="1" value="45">
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="speed">Animation Speed</label><output id="ospeed" for="speed">55</output></div>
+          <input type="range" id="speed" min="0" max="100" step="1" value="55">
+        </div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h2>Pattern</h2>
+      <div class="btns">
+        <button type="button" class="btn" data-pattern="weekday" aria-pressed="true">Weekday</button>
+        <button type="button" class="btn" data-pattern="weekend" aria-pressed="false">Weekend</button>
+        <button type="button" class="btn" data-pattern="quiet" aria-pressed="false">Quiet</button>
+        <button type="button" class="btn" data-pattern="surge" aria-pressed="false">Surge</button>
+      </div>
+      <h2 class="sub">Time</h2>
+      <div class="btns">
+        <button type="button" class="btn" id="flow" aria-pressed="false">Flow time</button>
+        <button type="button" class="btn" id="dayview">Day view</button>
+      </div>
+      <h2 class="sub">Color</h2>
+      <div class="btns">
+        <button type="button" class="btn" id="cGrad" aria-pressed="true">Gradient</button>
+        <button type="button" class="btn" id="cSolid" aria-pressed="false">Solid</button>
+      </div>
+      <h2 class="sub">Background</h2>
+      <div class="bgrow">
+        <input type="color" id="bgPick" value="#ffffff" aria-label="Background color">
+        <input type="text" id="bgHex" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background hex code">
+      </div>
+      <div class="swatches" id="swatches" role="group" aria-label="Background presets"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/timeline-model.js"></script>
+
+<script src="js/timeline-render.js"></script>
+
+<script src="js/timeline-settings.js"></script></body></html>

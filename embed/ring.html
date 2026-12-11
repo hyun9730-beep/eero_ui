@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><script>window.EERO_LITE=(function(){var u=navigator.userAgent,q=location.search;try{if(parent!==window)q+=parent.location.search}catch(e){}if(/nolite/.test(q))return false;return /lite/.test(q)||/Web0S|webOS|SmartTV|NetCast|HbbTV|Tizen/i.test(u)})();if(window.EERO_LITE)document.documentElement.classList.add("lite");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>eero / Metaball Ring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/ring.css"><link rel="stylesheet" href="https://use.typekit.net/uhj0jka.css"></head><body>
+<div class="app">
+  <header class="head">
+    <div class="titles">
+      <h1>eero <span>/ Metaball Ring</span></h1>
+      <p id="hint">Sample data for one week. The seven days form a ring. Drag to spin it; drag up or down to tilt.</p>
+    </div>
+    <div class="view"><button type="button" class="btn" id="resetView">Reset view</button></div>
+  </header>
+  <div class="stage-wrap"><main class="stage" id="stage"><canvas id="cv" role="img" aria-label="Five colours of metaball blobs arranged in a ring over seven days. A higher value draws a larger blob."></canvas><canvas id="axis" aria-hidden="true"></canvas><p class="nogl" id="nogl" hidden>WebGL 2 is not available in this browser. Open the page in a recent desktop browser.</p></main></div>
+  <section class="dock" aria-label="Controls">
+    <div class="grp"><h2>Layers / level</h2><div class="ctls" id="rows"></div></div>
+    <div class="grp"><h2>Field</h2><div class="ctls" id="sliders"></div></div>
+    <div class="grp">
+      <h2>Pattern</h2>
+      <div class="btns">
+        <button type="button" class="btn" data-pattern="weekday" aria-pressed="true">Weekday</button>
+        <button type="button" class="btn" data-pattern="weekend" aria-pressed="false">Weekend</button>
+        <button type="button" class="btn" data-pattern="quiet" aria-pressed="false">Quiet</button>
+        <button type="button" class="btn" data-pattern="surge" aria-pressed="false">Surge</button>
+      </div>
+      <h2 class="sub">Rotation</h2>
+      <div class="btns">
+        <button type="button" class="btn" id="spinOn" aria-pressed="true">Auto spin</button>
+        <button type="button" class="btn" id="spinOff" aria-pressed="false">Hold</button>
+      </div>
+      <h2 class="sub">Color</h2>
+      <div class="btns">
+        <button type="button" class="btn" id="cGrad" aria-pressed="true">Gradient</button>
+        <button type="button" class="btn" id="cSolid" aria-pressed="false">Solid</button>
+      </div>
+      <h2 class="sub">Background</h2>
+      <div class="bgrow"><input type="color" id="bgPick" value="#ffffff" aria-label="Background color"><input type="text" id="bgHex" value="#FFFFFF" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background hex code"></div>
+      <div class="swatches" id="swatches" role="group" aria-label="Background presets"></div>
+      <button type="button" class="btn wide" id="shuffle">Shuffle blobs</button>
+    </div>
+  </section>
+</div>
+<script src="js/ring-model.js"></script>
+<script src="js/ring-render.js"></script>
+<script src="js/ring-settings.js"></script></body></html>

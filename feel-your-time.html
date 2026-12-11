@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>window.EERO_LITE=(function(){var u=navigator.userAgent,q=location.search;try{if(parent!==window)q+=parent.location.search}catch(e){}if(/nolite/.test(q))return false;return /lite/.test(q)||/Web0S|webOS|SmartTV|NetCast|HbbTV|Tizen/i.test(u)})();if(window.EERO_LITE)document.documentElement.classList.add("lite");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>eero — 나의 Time Ownership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300..800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://use.typekit.net" crossorigin><link rel="preconnect" href="https://p.typekit.net" crossorigin>
+<link rel="stylesheet" href="https://use.typekit.net/uhj0jka.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="js/fyt-card.js"></script>
+<link rel="stylesheet" href="css/feel-your-time.css">
+<style>.eload{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  background:radial-gradient(77.84% 77.84% at 50% 100%,rgba(143,197,249,.20) 0%,rgba(207,244,126,.02) 100%),#F7F9FC;
+  font-family:'articulat-cf','Asta Sans',system-ui,sans-serif;color:#1F2228;transition:opacity .5s ease,visibility 0s linear 0s}
+.eload p{margin:0;font-size:30px;font-weight:500;letter-spacing:-.01em;opacity:.75}
+.eload-dots{display:flex;gap:14px}
+.eload-dots i{width:18px;height:18px;border-radius:50%;animation:eldot 1.2s ease-in-out infinite}
+.eload-dots i:nth-child(1){background:#E3FB79}
+.eload-dots i:nth-child(2){background:#8BF0EF;animation-delay:.12s}
+.eload-dots i:nth-child(3){background:#C1A7FB;animation-delay:.24s}
+.eload-dots i:nth-child(4){background:#92B3FA;animation-delay:.36s}
+.eload-dots i:nth-child(5){background:#FFAA86;animation-delay:.48s}
+@keyframes eldot{0%,100%{transform:translateY(0) scale(.85);opacity:.55}40%{transform:translateY(-14px) scale(1);opacity:1}}
+.eload.done{opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}</style>
+</head>
+<body>
+<div class="eload" id="eload" role="status" aria-label="Feel your Time 불러오는 중"><div class="eload-dots"><i></i><i></i><i></i><i></i><i></i></div><p>Feel your Time</p></div>
+<script>(function(){var l=document.getElementById("eload"),d=function(){l.classList.add("done")};addEventListener("load",function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(d,150)})})});setTimeout(d,8000)})();</script>
+<svg width="0" height="0" style="position:absolute"><symbol id="eeroLogo" viewBox="0 0 1033.07 271.04"><path d="M897.55,271.04c-38.68,0-74.88-16.19-100.59-44.71-25.71,28.51-61.91,44.71-100.59,44.71-74.73,0-135.52-60.79-135.52-135.52S621.65,0,696.38,0c38.68,0,74.88,16.19,100.59,44.71,25.71-28.51,61.91-44.71,100.59-44.71,74.73,0,135.52,60.79,135.52,135.52s-60.79,135.52-135.52,135.52ZM796.96,204.27l5.48,6.88c23.22,29.16,57.89,45.89,95.11,45.89,67.01,0,121.52-54.51,121.52-121.52s-54.51-121.52-121.52-121.52c-37.22,0-71.89,16.73-95.11,45.89l-5.48,6.88-5.48-6.88c-23.22-29.16-57.89-45.89-95.11-45.89-67.01,0-121.52,54.51-121.52,121.52s54.51,121.52,121.52,121.52c37.22,0,71.89-16.73,95.11-45.89l5.48-6.88Z"/><path d="M336.7,271.04c-38.68,0-74.88-16.19-100.59-44.71-25.71,28.51-61.91,44.71-100.59,44.71C60.79,271.04,0,210.25,0,135.52S60.79,0,135.52,0c38.68,0,74.88,16.19,100.59,44.71C261.81,16.19,298.02,0,336.7,0c74.73,0,135.52,60.79,135.52,135.52s-60.79,135.52-135.52,135.52ZM236.11,204.27l5.48,6.88c23.22,29.16,57.89,45.89,95.11,45.89,67.01,0,121.52-54.51,121.52-121.52S403.7,14,336.7,14c-37.22,0-71.89,16.73-95.11,45.89l-5.48,6.88-5.48-6.88c-23.22-29.16-57.89-45.89-95.11-45.89-67.01,0-121.52,54.51-121.52,121.52s54.51,121.52,121.52,121.52c37.22,0,71.89-16.73,95.11-45.89l5.48-6.88Z"/><path d="M206.01,154.07c-2.52,11.03-9.48,23.03-19.16,32.7-29.22,29.22-74.31,29.42-103.14.58-28.83-28.83-28.64-74.31.39-103.33,29.03-29.03,74.31-29.03,102.95-.39,15.87,15.87,23.41,36.96,21.48,58.63H79.26c1.55,12.38,6.77,23.8,16.25,33.28,21.67,21.67,55.54,21.48,78.57-1.55,5.81-5.81,10.25-12.19,13.16-19.74l18.77-.2ZM80.81,125.62h110.3c-1.55-11.22-7.55-21.87-15.87-30.19-21.67-21.67-55.73-21.28-78.37,1.36-8.52,8.52-13.74,18.38-16.06,28.83Z"/><path d="M399.77,98.69c6.02,9.58,9.58,22.99,9.58,36.67,0,41.32-31.74,73.34-72.52,73.34-40.77,0-72.79-32.29-72.79-73.34,0-41.05,32.02-73.07,72.52-73.07,22.44,0,42.69,9.58,56.65,26.27l-91.4,91.4c9.85,7.66,21.62,12.04,35.03,12.04,30.65,0,54.46-24.09,54.46-56.65,0-8.21-1.37-15.87-4.65-23.26l13.13-13.41ZM291.13,167.1l78-77.99c-9.03-6.84-20.8-10.13-32.57-10.13-30.65,0-54.46,24.36-54.46,56.38,0,12.04,3.28,22.71,9.03,31.74Z"/><path d="M970.89,135.36c0,41.32-32.02,73.34-73.34,73.34s-73.34-32.29-73.34-73.34,32.02-73.07,73.34-73.07,73.34,32.02,73.34,73.07ZM952.83,135.36c0-32.29-23.53-56.38-55.28-56.38s-55.28,24.09-55.28,56.38,23.53,56.65,55.28,56.65,55.28-24.09,55.28-56.65Z"/><path d="M674.1,202.65v-111.73h-22.67v-17.77h40.44l.7,17.53c6.78-10.29,18-17.53,32.02-17.53h30.8v17.77h-30.8c-17.53,0-31.79,10.99-31.79,29.45v82.28h-18.7Z"/><circle cx="516.54" cy="79.1" r="14.62"/><circle cx="516.54" cy="191.89" r="14.62"/></symbol></svg>
+
+<header class="topnav">
+  <a class="main-btn" href="index.html#home" aria-label="Main으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Main</a>
+  <nav><a href="index.html#p1">About eero</a><a class="on" href="#" onclick="return false">Feel your Time</a></nav>
+</header>
+
+<div id="viz">
+  <div class="ask-face"><div class="af-title" id="afTitle">Feel your Time</div><div class="if-bl"><span data-who></span><b class="af-ph" id="afPhrase"></b></div><div class="if-br" data-date-ask></div></div>
+  <div class="intro-face"><div class="if-title">Feel your Time</div><div class="if-bl">지금 나는<br><b id="ifPhrase">여유롭게 티타임하는 시간</b></div><div class="if-br" id="ifDate"></div></div>
+  <canvas id="cvShadow"></canvas><canvas id="cvMeta"></canvas><canvas id="cvDrop"></canvas><canvas id="cvLabel"></canvas>
+</div>
+
+<!-- 1. 인트로 -->
+<section class="screen on" id="intro">
+  <div class="brand"><svg class="logo" viewBox="0 0 1033.07 271.04" aria-label="eero"><use href="#eeroLogo"/></svg></div>
+  <div class="intro-wrap">
+    <div class="tilt-stage">
+      <div class="card-glow" id="cardGlow"></div>
+      <div class="tilt" id="tilt">
+        <div class="slot" data-viz></div>
+        <div class="card-back" id="cardBack"><svg class="back-logo" viewBox="0 0 1033.07 271.04"><use href="#eeroLogo"/></svg><span>Feel your Time</span><i class="bglare"></i></div>
+        <div class="glare" id="glare"></div>
+      </div>
+      <div class="guide" id="guide"><span class="g-ico"><svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.8613 11.1466C21.2073 10.9518 21.5947 10.8338 22.0276 10.7903C23.5441 10.6349 24.6794 11.2605 25.4438 12.5429C27.3207 11.3827 29.7673 12.257 30.393 14.3659C30.4717 14.4219 31.1325 14.1194 31.3045 14.0759C32.8893 13.6761 34.3167 14.4902 35.077 15.7705C35.4789 16.45 35.6032 17.2434 35.6135 18.0327C35.6695 22.7126 35.8932 27.1977 34.2338 30.4854C33.6827 31.5751 32.7153 32.4307 32.1539 33.3982C31.6712 34.231 31.9716 35.1259 31.8887 36.0457C31.7644 37.4047 30.886 38.4613 29.5643 38.7969L17.8636 38.8383C16.7221 38.7389 15.5682 37.7673 15.3155 36.6424C15.1187 35.764 15.3507 34.8172 15.2016 33.9264C11.2074 30.8272 9.25178 26.1101 6.43848 22.0497C4.24254 18.5444 7.41216 14.0738 11.4374 15.6358C12.4421 16.0253 12.9808 16.7069 13.6768 17.4734C13.7514 17.5542 13.7514 17.6516 13.9109 17.6122C13.8943 16.4334 13.9316 15.2505 13.9151 14.0718C13.8757 11.391 13.6126 8.24006 13.8301 5.58835C14.1885 1.20888 20.1611 1.33939 20.6438 5.59663C20.7784 6.78369 20.7536 8.12404 20.8219 9.32974C20.8551 9.91602 20.8074 10.5085 20.8613 11.1445V11.1466ZM20.6334 16.5122C20.5195 16.7753 20.159 16.8996 19.7675 16.6447C19.3552 16.3754 19.3034 15.3251 19.2806 14.9046C19.1108 11.8654 19.3469 8.7414 19.1273 5.70229C19.0942 5.24031 18.9202 4.79283 18.6011 4.45723C17.5446 3.34475 15.5164 3.75079 15.3259 5.67121L15.2844 20.6927C15.0918 20.9227 14.8307 21.0283 14.5801 20.8129C12.9559 19.1991 11.3421 15.6068 8.52878 17.1834C7.97979 17.492 7.59446 17.9685 7.38316 18.5175C7.05583 19.369 7.19256 20.3364 7.69183 21.1009C9.89607 24.4776 11.7564 28.7266 14.6567 31.4695C15.1912 31.9749 16.4736 32.8057 16.6372 33.4852C16.8278 34.2807 16.6165 35.3289 16.7594 36.1928C16.8547 36.7708 17.5073 37.3447 18.1102 37.3405L29.3095 37.297C30.9502 36.7004 30.3308 34.8628 30.4717 33.5494C30.5566 32.7642 31.6505 31.7056 32.1207 31.0386C33.5957 28.9462 34.1074 27.2267 34.2214 24.6496C34.3084 22.694 34.3705 19.9055 34.2214 17.9851C34.1344 16.883 33.5667 15.6131 32.3382 15.4577C31.4557 15.3458 30.6561 15.9176 30.5318 16.8167C30.4655 17.2994 30.5939 18.4926 29.9952 18.6004C29.6741 18.6584 29.3654 18.4284 29.3178 18.1198C29.0961 16.682 29.641 14.7202 28.255 13.8004C27.2482 13.1312 25.8208 13.6906 25.6551 14.917C25.593 15.381 25.6447 16.102 25.5474 16.6406C25.4707 17.0674 24.8409 17.2455 24.4867 16.6945C24.2795 16.3734 24.3375 14.6829 24.2733 14.1608C23.9791 11.7163 21.0436 11.5837 20.8199 13.8273C20.7784 14.2499 20.795 16.133 20.6334 16.5122Z" fill="white"/></svg></span><span>그래픽을 끌어서 옮기거나<br>톡 눌러보세요</span></div>
+    </div>
+    <h1 class="intro-title">지금 나의 Time Ownership은 어떤 모습일까요?</h1>
+    <div class="name-row intro-row">
+      <input id="nameInput" maxlength="8" placeholder="이름 입력하여 시작하기" autocomplete="off" spellcheck="false" aria-label="이름">
+      <button class="btn primary" id="startBtn" disabled>시작하기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 1.5 테마 선택 -->
+<section class="screen" id="theme">
+  <div class="theme-wrap">
+    <h1 class="intro-title theme-title">그래픽 테마를 선택해주세요</h1>
+    <div class="theme-cards">
+      <div class="theme-glow"></div>
+      <div class="tpick" data-theme="metaball">
+        <button class="tpill"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Fluid</span></button>
+        <div class="tcard"><canvas class="tc-sh"></canvas><canvas class="tc-gl"></canvas>
+          <div class="tc-bl" data-who-short>지금 나는</div><div class="tc-br" data-date></div></div>
+      </div>
+      <div class="tpick" data-theme="shape">
+        <button class="tpill"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Shape</span></button>
+        <div class="tcard"><canvas class="tc-sh"></canvas><canvas class="tc-gl"></canvas>
+          <div class="tc-bl" data-who-short>지금 나는</div><div class="tc-br" data-date></div></div>
+      </div>
+    </div>
+    <div class="theme-nav">
+      <button class="btn white" data-go="intro">이전으로</button>
+      <button class="btn primary" id="themeNext" disabled>다음으로</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 질문 + 테마 -->
+<section class="screen" id="ask">
+  <div class="split">
+    <div class="split-l" id="splitL"><div class="split-glow"></div><div class="plabs" id="plabs"></div><div class="stage flipper"><div class="flip3d"><div class="slot" data-viz></div><div class="card-back fb"></div><div class="glare fit"></div></div></div></div>
+    <div class="split-r">
+      <div class="ask-main">
+      <h2 class="dial-title">왼쪽 카드에서 색상을 선택 후,<br><span data-who-to>지금의 나에게</span> 더 가까운 쪽으로 움직여주세요</h2>
+      <div class="ask-box">
+        <span class="ask-pill" id="askPill"></span>
+        <p class="dial-q" id="dialQ"></p>
+        <div class="q-row dial-row"><span>완전히 그래요</span><input type="range" id="dialSlider" min="0" max="100" step="1" aria-label="응답"><span>전혀 아니에요</span></div>
+      </div>
+      </div>
+      <div class="theme-nav">
+        <button class="btn" data-go="theme">이전으로</button>
+        <button class="btn primary off" id="askNext" aria-disabled="true">다음으로</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 3. 시간 문구 -->
+<section class="screen" id="time">
+  <div class="split">
+    <div class="split-l"><div class="split-glow"></div><div class="stage flipper"><div class="flip3d"><div class="slot" data-viz></div><div class="card-back fb"></div><div class="glare fit"></div></div></div></div>
+    <div class="split-r">
+      <div class="ask-main">
+        <h2 class="dial-title"><span data-who>지금 나는</span> 어떤 시간인가요?</h2>
+        <div class="tags" id="times"></div>
+      </div>
+      <div class="theme-nav">
+        <button class="btn" data-go="ask">이전으로</button>
+        <button class="btn primary" id="finishBtn" disabled>다음으로</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 결과 + QR -->
+<section class="screen" id="result">
+  <div class="split">
+    <div class="split-l"><div class="split-glow"></div><div class="stage flipper"><div class="flip3d"><div class="slot" data-viz></div>
+      <div class="card-back rb" id="resBack">
+        <svg class="rb-logo" viewBox="0 0 1033.07 271.04"><use href="#eeroLogo"/></svg>
+        <div class="rb-text"><div class="rb-en" id="rbEn"></div><div class="rb-head" id="rbHead"></div><p class="rb-body" id="rbBody"></p></div>
+        <i class="bglare"></i>
+      </div><div class="glare fit"></div></div>
+      <div class="guide res-guide" id="resGuide"><span class="g-ico"><svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.8613 11.1466C21.2073 10.9518 21.5947 10.8338 22.0276 10.7903C23.5441 10.6349 24.6794 11.2605 25.4438 12.5429C27.3207 11.3827 29.7673 12.257 30.393 14.3659C30.4717 14.4219 31.1325 14.1194 31.3045 14.0759C32.8893 13.6761 34.3167 14.4902 35.077 15.7705C35.4789 16.45 35.6032 17.2434 35.6135 18.0327C35.6695 22.7126 35.8932 27.1977 34.2338 30.4854C33.6827 31.5751 32.7153 32.4307 32.1539 33.3982C31.6712 34.231 31.9716 35.1259 31.8887 36.0457C31.7644 37.4047 30.886 38.4613 29.5643 38.7969L17.8636 38.8383C16.7221 38.7389 15.5682 37.7673 15.3155 36.6424C15.1187 35.764 15.3507 34.8172 15.2016 33.9264C11.2074 30.8272 9.25178 26.1101 6.43848 22.0497C4.24254 18.5444 7.41216 14.0738 11.4374 15.6358C12.4421 16.0253 12.9808 16.7069 13.6768 17.4734C13.7514 17.5542 13.7514 17.6516 13.9109 17.6122C13.8943 16.4334 13.9316 15.2505 13.9151 14.0718C13.8757 11.391 13.6126 8.24006 13.8301 5.58835C14.1885 1.20888 20.1611 1.33939 20.6438 5.59663C20.7784 6.78369 20.7536 8.12404 20.8219 9.32974C20.8551 9.91602 20.8074 10.5085 20.8613 11.1445V11.1466ZM20.6334 16.5122C20.5195 16.7753 20.159 16.8996 19.7675 16.6447C19.3552 16.3754 19.3034 15.3251 19.2806 14.9046C19.1108 11.8654 19.3469 8.7414 19.1273 5.70229C19.0942 5.24031 18.9202 4.79283 18.6011 4.45723C17.5446 3.34475 15.5164 3.75079 15.3259 5.67121L15.2844 20.6927C15.0918 20.9227 14.8307 21.0283 14.5801 20.8129C12.9559 19.1991 11.3421 15.6068 8.52878 17.1834C7.97979 17.492 7.59446 17.9685 7.38316 18.5175C7.05583 19.369 7.19256 20.3364 7.69183 21.1009C9.89607 24.4776 11.7564 28.7266 14.6567 31.4695C15.1912 31.9749 16.4736 32.8057 16.6372 33.4852C16.8278 34.2807 16.6165 35.3289 16.7594 36.1928C16.8547 36.7708 17.5073 37.3447 18.1102 37.3405L29.3095 37.297C30.9502 36.7004 30.3308 34.8628 30.4717 33.5494C30.5566 32.7642 31.6505 31.7056 32.1207 31.0386C33.5957 28.9462 34.1074 27.2267 34.2214 24.6496C34.3084 22.694 34.3705 19.9055 34.2214 17.9851C34.1344 16.883 33.5667 15.6131 32.3382 15.4577C31.4557 15.3458 30.6561 15.9176 30.5318 16.8167C30.4655 17.2994 30.5939 18.4926 29.9952 18.6004C29.6741 18.6584 29.3654 18.4284 29.3178 18.1198C29.0961 16.682 29.641 14.7202 28.255 13.8004C27.2482 13.1312 25.8208 13.6906 25.6551 14.917C25.593 15.381 25.6447 16.102 25.5474 16.6406C25.4707 17.0674 24.8409 17.2455 24.4867 16.6945C24.2795 16.3734 24.3375 14.6829 24.2733 14.1608C23.9791 11.7163 21.0436 11.5837 20.8199 13.8273C20.7784 14.2499 20.795 16.133 20.6334 16.5122Z" fill="white"/></svg></span><span>카드를 뒤집어<br>상세 설명을 확인해보세요</span></div>
+    </div></div>
+    <div class="split-r">
+      <div class="ask-main">
+        <h2 class="dial-title">휴대폰 카메라로 QR을 스캔하면<br>이미지를 저장할 수 있어요</h2>
+        <div class="qr-card"><div id="qr"></div></div>
+        <small class="qr-fb" id="qrFallback"></small>
+      </div>
+      <div class="res-foot"><p class="res-idle" id="idleNote"></p><button class="btn primary" id="restartBtn">처음으로</button></div>
+    </div>
+    <h2 class="res-title"><span id="resName">나</span>의 Time Ownership 카드가 완성되었어요!</h2>
+  </div>
+</section>
+
+<script defer src="js/feel-your-time.js"></script>
+</body>
+</html>
